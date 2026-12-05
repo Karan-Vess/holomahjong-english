@@ -11,9 +11,21 @@ An unofficial English fan translation for the Windows version of HoloMahjong.
 
 The current playtest covers editable menus, missions, tutorials, character stories, dialogue, voice transcripts, and selected image labels. Some stylized graphics, stamps, hardcoded messages, and the opening movie remain in Japanese. Voice audio remains Japanese.
 
-## How installation works
+## How the patcher works
 
-Install and update HoloMahjong through the official launcher. On a fresh install, start the Japanese client and finish its game-data downloads before running English setup. Setup uses those files to build the translation and creates a separate English shortcut. The original shortcut continues to launch the Japanese client. Both launch paths use the same account.
+Install and update HoloMahjong through the official launcher. On a fresh install, start the Japanese client, let it finish downloading game data, then close it.
+
+1. **Setup checks the game build.** It compares the installed files with the build supported by the patch. It also checks the Japanese game data it needs from the download cache.
+2. **Setup builds the English files locally.** The ZIP contains binary patches for the game assets. Setup applies those patches to copies of the files you already have and puts the result in `Translation\English`. For the executable and most assets, it uses NTFS hard links, which let both launch paths share the same files on disk.
+3. **The English shortcut checks compatibility and launches the original `HoloMahjong.exe` from the linked folder.** The game loads the English assets from that folder. The regular shortcut continues to load the Japanese installation. Patch updates reuse the same English folder and shortcut.
+
+## How the translation works
+
+HoloMahjong stores menus, missions, story scripts, and voice transcripts as game data. The patch changes the relevant text entries so the game displays English through its own menus and dialogue boxes. For selected labels that are part of an image, it supplies an edited sprite. A local Unity asset catalog tells the English launch which translated bundles to load. Dialogue still uses the game’s scene controls and voice cues, and the original Japanese audio plays as usual.
+
+## Why there’s an account risk
+
+The English launch uses modified game assets while connecting to the official service with your usual account. The service operator sets and enforces its rules on client modifications, and its treatment of this specific patch is unknown. A suspension or ban would apply to the account, so it could also affect play through the regular Japanese shortcut. Setup requires you to acknowledge that risk before installing.
 
 ## Feedback
 
