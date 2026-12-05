@@ -31,6 +31,10 @@ The patch changes presentation only. The original game code still controls the r
 
 The English launch uses modified game assets while connecting to the official service with your usual account. The service operator sets and enforces its rules on client modifications, and its treatment of this specific patch is unknown. A suspension or ban would apply to the account, so it could also affect play through the regular Japanese shortcut. Setup requires you to acknowledge that risk before installing.
 
+## Rights holder contact
+
+If you represent the developer, publisher, or a rights holder and have a concern about this patch, please [open a GitHub issue](https://github.com/Karan-Vess/holomahjong-english/issues/new) with a brief note. If the matter is sensitive, just say you’d prefer to discuss it privately.
+
 ## Feedback
 
 For a typo, awkward line, or layout issue, share the game and patch versions, the screen or story name, and a screenshot if possible. Please crop out account IDs and other personal information. [Open an issue](https://github.com/Karan-Vess/holomahjong-english/issues/new).
