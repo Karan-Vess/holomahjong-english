@@ -2,7 +2,7 @@
 
 An unofficial English fan translation for the Windows version of HoloMahjong.
 
-**The first public download is in preparation.** When it’s ready, it will be available under [Releases](https://github.com/Karan-Vess/holomahjong-english/releases). Each release will list the exact game build it supports.
+**[Download the first public preview](https://github.com/Karan-Vess/holomahjong-english/releases/tag/v0.1.0-preview.1)** for HoloMahjong 1.0.2 on Windows. The release page has installation steps and the ZIP download.
 
 > **Account risk**  
 > The game developer or service provider may enforce its terms of service, including by suspending or banning the account you use with this patch. You take full responsibility for using the patch and for any consequences to your account. If you are unwilling to accept that risk, do not install the patch.
@@ -13,7 +13,7 @@ The current playtest covers editable menus, missions, tutorials, character stori
 
 ## How installation works
 
-Install and update HoloMahjong through the official launcher. The English setup uses files from that installation and creates a separate English shortcut. The original shortcut continues to launch the Japanese client. Both launch paths use the same account.
+Install and update HoloMahjong through the official launcher. On a fresh install, start the Japanese client and finish its game-data downloads before running English setup. Setup uses those files to build the translation and creates a separate English shortcut. The original shortcut continues to launch the Japanese client. Both launch paths use the same account.
 
 ## Feedback
 
