@@ -23,6 +23,10 @@ Install and update HoloMahjong through the official launcher. On a fresh install
 
 HoloMahjong stores menus, missions, story scripts, and voice transcripts as game data. The patch changes the relevant text entries so the game displays English through its own menus and dialogue boxes. For selected labels that are part of an image, it supplies an edited sprite. A local Unity asset catalog tells the English launch which translated bundles to load. Dialogue still uses the game’s scene controls and voice cues, and the original Japanese audio plays as usual.
 
+### Gameplay and competitive play
+
+The patch changes presentation only. The original game code still controls the rules, tile draws, scoring, matchmaking, and progression. The English client makes the same information and controls available as the Japanese client. As distributed, the patch cannot grant a mechanical advantage in a match. It cannot reveal hidden tiles, add gameplay assists, or change scores or rewards.
+
 ## Why there’s an account risk
 
 The English launch uses modified game assets while connecting to the official service with your usual account. The service operator sets and enforces its rules on client modifications, and its treatment of this specific patch is unknown. A suspension or ban would apply to the account, so it could also affect play through the regular Japanese shortcut. Setup requires you to acknowledge that risk before installing.
