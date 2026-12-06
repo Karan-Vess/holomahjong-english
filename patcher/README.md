@@ -1,6 +1,6 @@
 # HoloMahjong English patcher source
 
-This directory contains the Windows installer and launcher source for public preview v0.1.0-preview.1.
+This directory contains the Windows installer and launcher source for public preview v0.1.0-preview.2.
 
 - SetupForm.cs handles the setup window, install confirmation, and launch arguments.
 - TranslationInstall.cs verifies the local game and applies the translation package.
@@ -32,4 +32,4 @@ $flags = @(
 & $csc @flags SetupForm.cs TranslationInstall.cs CachedBundleDelta.cs
 ~~~
 
-The compiler can generate a different PE timestamp and .NET module ID each time. The published executable's SHA-256 is 3437890e0733b763df6d16b256aa42c0416c52458bc52caa226c3f628c340e9a.
+The compiler can generate a different PE timestamp and .NET module ID each time. The published executable's SHA-256 is 57847c86687f17c69eae0bb3c844ec552ddaee4f62740f114f3696dbbcc1b466.
