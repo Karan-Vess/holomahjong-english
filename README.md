@@ -4,6 +4,8 @@ An unofficial English fan translation for the Windows version of HoloMahjong.
 
 **[Download the first public preview](https://github.com/Karan-Vess/holomahjong-english/releases/tag/v0.1.0-preview.1)** for HoloMahjong 1.0.2 on Windows. The release page has installation steps and the ZIP download.
 
+[Browse the patcher source and build instructions](patcher/).
+
 > **Account risk**  
 > The game developer or service provider may enforce its terms of service, including by suspending or banning the account you use with this patch. You take full responsibility for using the patch and for any consequences to your account. If you are unwilling to accept that risk, do not install the patch.
 
