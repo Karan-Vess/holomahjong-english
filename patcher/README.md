@@ -10,6 +10,10 @@ This directory contains the Windows installer and launcher source for public pre
 
 The source builds with the Windows .NET Framework C# compiler. Compiling requires only the files in this directory and the compiler. Running the installer requires the separate translation payload and the supported game install and cache.
 
+## License
+
+The patcher source code and its build documentation are available under the [MIT No Attribution License](LICENSE) (`MIT-0`).
+
 ## Build on Windows
 
 Run this in PowerShell from this directory. The output is HoloMahjong English Setup.exe.
