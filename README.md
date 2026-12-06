@@ -2,7 +2,7 @@
 
 An unofficial English fan translation for the Windows version of HoloMahjong.
 
-**[Download the first public preview](https://github.com/Karan-Vess/holomahjong-english/releases/tag/v0.1.0-preview.1)** for HoloMahjong 1.0.2 on Windows. The release page has installation steps and the ZIP download.
+**[Download the latest release](https://github.com/Karan-Vess/holomahjong-english/releases)** for HoloMahjong 1.0.2 on Windows. The newest release is at the top of the page, with installation steps and the ZIP download.
 
 [Browse the patcher source and build instructions](patcher/).
 
