@@ -1,10 +1,10 @@
 # HoloMahjong English patcher source
 
-This directory contains the Windows installer and launcher source for public preview v0.1.0-preview.2.
+This directory contains the Windows installer and launcher source for public preview v0.1.0-preview.3 for HoloMahjong 1.1.0.
 
 - SetupForm.cs handles the setup window, install confirmation, and launch arguments.
-- TranslationInstall.cs verifies the local game and applies the translation package.
-- CachedBundleDelta.cs reconstructs the localized bundles from the official local cache.
+- TranslationInstall.cs verifies the local game and applies the translation package. Upgrades copy the English client's saved directory into staging before replacing the old installation.
+- CachedBundleDelta.cs reconstructs the localized bundles from the official local cache and applies range deltas to local catalog and settings files. The expanded bundle limit is 192 MiB.
 - setup.manifest is the Windows application manifest.
 - The two package manifests contain file paths, install modes, and checksums for the current package and its legacy migration path.
 
@@ -32,4 +32,4 @@ $flags = @(
 & $csc @flags SetupForm.cs TranslationInstall.cs CachedBundleDelta.cs
 ~~~
 
-The compiler can generate a different PE timestamp and .NET module ID each time. The published executable's SHA-256 is 57847c86687f17c69eae0bb3c844ec552ddaee4f62740f114f3696dbbcc1b466.
+The compiler can generate a different PE timestamp and .NET module ID each time. The published executable's SHA-256 is `59dc5d45e5d5918ab68c68ab014718f710840e2602f7a344cbf43ceed530930d`.

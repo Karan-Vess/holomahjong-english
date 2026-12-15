@@ -139,6 +139,14 @@ internal sealed class TranslationInstall
                         Materialize(file, gameFolder, stage, previous);
 
                     CheckInstalled(gameFolder, stage);
+                    if (previous != null)
+                    {
+                        string saved = PathIn(previous, "saved");
+                        if (File.Exists(saved))
+                            throw new IOException("Expected a directory at " + saved);
+                        if (Directory.Exists(saved))
+                            CopySavedDirectory(saved, PathIn(stage, "saved"));
+                    }
                     File.WriteAllText(PathIn(stage, ActiveManifest), new JavaScriptSerializer().Serialize(package));
                     if (Directory.Exists(target))
                         Directory.Move(target, backup);
@@ -241,6 +249,22 @@ internal sealed class TranslationInstall
             throw new InvalidOperationException("The translation installation marker is invalid: " + path);
     }
 
+    // The client keeps local chat history and logs under English/saved.
+    // Copy before the swap so a failed update leaves the original intact.
+    private static void CopySavedDirectory(string source, string destination)
+    {
+        RejectReparsePoint(source);
+        RejectReparsePoint(destination);
+        Directory.CreateDirectory(destination);
+        foreach (string file in Directory.GetFiles(source))
+        {
+            RejectReparsePoint(file);
+            File.Copy(file, PathIn(destination, System.IO.Path.GetFileName(file)));
+        }
+        foreach (string child in Directory.GetDirectories(source))
+            CopySavedDirectory(child, PathIn(destination, System.IO.Path.GetFileName(child)));
+    }
+
     private static void DeleteManaged(string path)
     {
         if (!Directory.Exists(path))
@@ -332,6 +356,9 @@ internal sealed class TranslationInstall
                 break;
             case "delta":
                 ApplyDelta(input, PathIn(payloadDirectory, file.Payload), output);
+                break;
+            case "stock-ranges":
+                CachedBundleDelta.ApplyStock(input, PathIn(payloadDirectory, file.Payload), output);
                 break;
             case "cache-delta":
                 CachedBundleDelta.Apply(PathIn(cacheDirectory, file.CachePath), file.CacheHash,

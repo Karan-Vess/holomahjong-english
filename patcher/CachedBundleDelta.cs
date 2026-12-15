@@ -4,7 +4,8 @@ using System.Security.Cryptography;
 
 internal static class CachedBundleDelta
 {
-    private const int MaximumSize = 128 * 1024 * 1024;
+    // The 1.1.0 tutorial tips archive expands to 187,026,800 bytes.
+    private const int MaximumSize = 192 * 1024 * 1024;
 
     internal static void Apply(string cachedPath, string digest, string deltaPath, string destination)
     {
@@ -26,6 +27,20 @@ internal static class CachedBundleDelta
                 error);
         }
 
+        ApplyCommands(source, deltaPath, destination);
+    }
+
+    // Stock JSON files can shift at every edit. Reuse matching byte ranges from
+    // the verified local file without interpreting it as a compressed bundle.
+    internal static void ApplyStock(string original, string deltaPath, string destination)
+    {
+        if (new FileInfo(original).Length > MaximumSize)
+            throw new InvalidDataException("Unsupported catalog size.");
+        ApplyCommands(File.ReadAllBytes(original), deltaPath, destination);
+    }
+
+    private static void ApplyCommands(byte[] source, string deltaPath, string destination)
+    {
         using (var patch = new BinaryReader(File.OpenRead(deltaPath)))
         using (var target = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
