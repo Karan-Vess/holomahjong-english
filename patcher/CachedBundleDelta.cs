@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 
 internal static class CachedBundleDelta
 {
-    // The 1.1.0 tutorial tips archive expands to 187,026,800 bytes.
+    // Keep in sync with MAX_BUNDLE_BYTES in the package builder.
     private const int MaximumSize = 192 * 1024 * 1024;
 
     internal static void Apply(string cachedPath, string digest, string deltaPath, string destination)
@@ -23,8 +23,13 @@ internal static class CachedBundleDelta
         catch (IOException error)
         {
             throw new InvalidOperationException(
-                "Setup could not verify the required Japanese game data. Open HoloMahjong through the official launcher, finish downloading game data, then close the game and retry setup.",
-                error);
+                "Setup could not read the required Japanese game data. Close the game and retry setup.", error);
+        }
+        catch (InvalidDataException error)
+        {
+            throw new InvalidOperationException(
+                "A downloaded Japanese bundle failed verification (" + Path.GetFileName(deltaPath) +
+                "). Finish downloading in the Japanese game, then close it and retry setup.", error);
         }
 
         ApplyCommands(source, deltaPath, destination);
@@ -78,19 +83,39 @@ internal static class CachedBundleDelta
         }
     }
 
+    // Check revision paths and declared lengths on launch without decompressing
+    // the whole cache. Setup verifies the full source hash before applying a delta.
+    internal static bool HasCompleteHeader(string filename)
+    {
+        try
+        {
+            using (var reader = new BinaryReader(File.OpenRead(filename)))
+                ReadHeader(reader);
+            return true;
+        }
+        catch (IOException) { return false; }
+        catch (InvalidDataException) { return false; }
+    }
+
+    private static int ReadHeader(BinaryReader reader)
+    {
+        if (reader.BaseStream.Length > MaximumSize || ReadUntilZero(reader) != "UnityFS")
+            throw new InvalidDataException("Invalid Unity cache bundle.");
+        int version = ReadInt(reader);
+        if (version < 6 || version > 8)
+            throw new InvalidDataException("Unsupported Unity bundle version.");
+        ReadUntilZero(reader);
+        ReadUntilZero(reader);
+        if (ReadLong(reader) != reader.BaseStream.Length)
+            throw new InvalidDataException("Truncated Unity cache bundle.");
+        return version;
+    }
+
     private static byte[] CanonicalBundle(string filename)
     {
         using (var reader = new BinaryReader(File.OpenRead(filename)))
         {
-            if (reader.BaseStream.Length > MaximumSize || ReadUntilZero(reader) != "UnityFS")
-                throw new InvalidDataException("Invalid Unity cache bundle.");
-            int version = ReadInt(reader);
-            if (version < 6 || version > 8)
-                throw new InvalidDataException("Unsupported Unity bundle version.");
-            ReadUntilZero(reader);
-            ReadUntilZero(reader);
-            if (ReadLong(reader) != reader.BaseStream.Length)
-                throw new InvalidDataException("Truncated Unity cache bundle.");
+            int version = ReadHeader(reader);
             int compressedLength = ReadInt(reader);
             int rawLength = ReadInt(reader);
             int flags = ReadInt(reader);

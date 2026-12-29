@@ -63,7 +63,7 @@ internal sealed class SetupForm : Form
         cacheDirectory = cache ?? TranslationInstall.DefaultCacheDirectory();
         setup = new TranslationInstall(package, Path.Combine(basePath, "payload"), cacheDirectory);
 
-        Text = "HoloMahjong English Setup";
+        Text = "HoloMahjong English Setup | Preview 4";
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(704, 453);
@@ -82,7 +82,9 @@ internal sealed class SetupForm : Form
         };
         header.Controls.Add(LabelAt("HoloMahjong English", 28, 15, 648, 39,
                                    new Font("Segoe UI Semibold", 23), Color.White));
-        header.Controls.Add(LabelAt("Fan translation for HoloMahjong " + package.GameVersion,
+        string catalog = (package.CatalogBuild ?? "");
+        header.Controls.Add(LabelAt("Fan translation for HoloMahjong " + package.GameVersion +
+                                   "   |   Japanese data " + catalog.Substring(0, Math.Min(catalog.Length, 8)),
                                    31, 56, 642, 22, Font, Color.FromArgb(221, 212, 255)));
         Controls.Add(header);
 

@@ -14,8 +14,15 @@ using Microsoft.Win32.SafeHandles;
 internal sealed class PackageManifest
 {
     public string GameVersion { get; set; }
+    public string CatalogBuild { get; set; }
+    public string CatalogHash { get; set; }
+    public string CatalogSha256 { get; set; }
     public string Release { get; set; }
     public PackageFile[] Files { get; set; }
+
+    // Preserve the embedded JSON. Reflection-based serialization can change
+    // property order across processes even for the same package.
+    internal string ResourceJson { get; private set; }
 
     internal static PackageManifest Read(string resource = "PackageManifest")
     {
@@ -24,7 +31,12 @@ internal sealed class PackageManifest
             if (stream == null)
                 return null;
             using (var reader = new StreamReader(stream))
-                return new JavaScriptSerializer().Deserialize<PackageManifest>(reader.ReadToEnd());
+            {
+                string json = reader.ReadToEnd();
+                var package = new JavaScriptSerializer().Deserialize<PackageManifest>(json);
+                package.ResourceJson = json;
+                return package;
+            }
         }
     }
 }
@@ -48,6 +60,10 @@ internal sealed class TranslationInstall
     private const string English = "English";
     private const string Stage = ".english-stage";
     private const string Backup = ".english-backup";
+    private const string CatalogFolder = "Aiming Inc_/HoloMahjong/com.unity.addressables";
+    private const string DownloadHelp =
+        " Open the Japanese game with the official launcher on this Windows account. " +
+        "Finish downloading, reach Home, then close the game and retry.";
 
     private readonly PackageManifest package;
     private readonly string payloadDirectory;
@@ -105,6 +121,8 @@ internal sealed class TranslationInstall
             if (games.Length != 0)
                 throw new InvalidOperationException("Close HoloMahjong before updating the English translation.");
 
+            progress("Checking Japanese game data...");
+            VerifyDownloads();
             DeleteManaged(stage);
             if (Directory.Exists(backup))
             {
@@ -123,8 +141,7 @@ internal sealed class TranslationInstall
             if (previous == target)
                 RequireManaged(target);
 
-            bool keep = previous == target && File.ReadAllText(PathIn(target, Marker)) == package.Release &&
-                File.Exists(PathIn(target, ActiveManifest)) && InstalledMatches(gameFolder, target);
+            bool keep = previous == target && HasCurrentManifest(target) && InstalledMatches(gameFolder, target);
             string shortcut;
             if (keep)
                 shortcut = CreateShortcut(translation, gameFolder, legacy);
@@ -147,7 +164,9 @@ internal sealed class TranslationInstall
                         if (Directory.Exists(saved))
                             CopySavedDirectory(saved, PathIn(stage, "saved"));
                     }
-                    File.WriteAllText(PathIn(stage, ActiveManifest), new JavaScriptSerializer().Serialize(package));
+                    // Downloads may have changed while the deltas were being applied.
+                    VerifyDownloads();
+                    File.WriteAllText(PathIn(stage, ActiveManifest), package.ResourceJson);
                     if (Directory.Exists(target))
                         Directory.Move(target, backup);
                     try
@@ -184,21 +203,80 @@ internal sealed class TranslationInstall
         string translation = PathIn(gameFolder, "Translation");
         using (var gate = new InstallGate(gameFolder))
         {
+            VerifyDownloads();
             string target = PathIn(translation, English);
-            RequireManaged(target);
-            string manifest = PathIn(target, ActiveManifest);
-            if (!File.Exists(manifest))
-                throw new InvalidOperationException("Open setup to finish installing the English translation before starting the game.");
-            var installedPackage = new JavaScriptSerializer().Deserialize<PackageManifest>(File.ReadAllText(manifest));
-            if (installedPackage == null || installedPackage.Release != File.ReadAllText(PathIn(target, Marker)))
-                throw new InvalidOperationException("The installed translation manifest is damaged. Rerun setup.");
-            var installed = new TranslationInstall(installedPackage, payloadDirectory);
-            installed.VerifyStock(gameFolder);
-            installed.CheckInstalled(gameFolder, target);
+            if (!Directory.Exists(target) || !HasCurrentManifest(target))
+                throw new InvalidOperationException(
+                    "The installed translation does not match this launcher. Run English Setup to install or repair this patch first.");
+            // Only the embedded manifest can authorize the files that will be launched.
+            VerifyStock(gameFolder);
+            CheckInstalled(gameFolder, target);
+            VerifyDownloads();
             using (Process.Start(new ProcessStartInfo
             {
                 FileName = PathIn(target, Player), WorkingDirectory = target, UseShellExecute = false,
             })) { }
+        }
+    }
+
+    private bool HasCurrentManifest(string target)
+    {
+        string marker = PathIn(target, Marker);
+        string manifest = PathIn(target, ActiveManifest);
+        if (!File.Exists(marker) || !File.Exists(manifest) ||
+            new FileInfo(marker).Length != package.Release.Length || File.ReadAllText(marker) != package.Release)
+            return false;
+        string expected = package.ResourceJson;
+        return new FileInfo(manifest).Length == Encoding.UTF8.GetByteCount(expected) &&
+            File.ReadAllText(manifest) == expected;
+    }
+
+    private static bool IsHex(string value, int length)
+    {
+        return value != null && value.Length == length && value.All(Uri.IsHexDigit);
+    }
+
+    // The pinned English catalog cannot discover a data-only update. Check the
+    // Japanese catalog in the same Windows profile as the Unity bundle cache.
+    private void VerifyDownloads()
+    {
+        if (!IsHex(package.CatalogBuild, 32) || !IsHex(package.CatalogHash, 32) ||
+            !IsHex(package.CatalogSha256, 64))
+            throw new InvalidOperationException("This English package has no valid data version. Download a complete, current patch.");
+
+        var unity = new DirectoryInfo(cacheDirectory).Parent;
+        if (unity == null || unity.Parent == null)
+            throw new InvalidOperationException("Setup could not verify the required Japanese game data." + DownloadHelp);
+        string folder = PathIn(unity.Parent.FullName, CatalogFolder);
+        string catalog = PathIn(folder, "catalog_0.0.0.json");
+        string tokenFile = PathIn(folder, "catalog_0.0.0.hash");
+        if (!File.Exists(catalog) || !File.Exists(tokenFile) || new FileInfo(tokenFile).Length != 32)
+            throw new InvalidOperationException(
+                "Setup could not verify the required Japanese game data. The downloaded catalog is missing or incomplete." + DownloadHelp);
+        string token = File.ReadAllText(tokenFile);
+        if (!IsHex(token, 32))
+            throw new InvalidOperationException("The downloaded Japanese catalog checksum is damaged." + DownloadHelp);
+
+        // The build ID is for display. Only the exact downloaded JSON and its
+        // companion token can match, even if a partial file has the right ID.
+        if (!String.Equals(token, package.CatalogHash, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(
+                "The downloaded Japanese game data differs from this patch, even if the game version is unchanged. " +
+                "This patch requires catalog " + package.CatalogBuild.Substring(0, 8) + " for HoloMahjong " +
+                package.GameVersion + "." + DownloadHelp +
+                " If this persists, use the Japanese shortcut and check for a compatible English patch.");
+        if (!HashMatches(catalog, package.CatalogSha256))
+            throw new InvalidOperationException("The Japanese catalog is incomplete or differs from this English patch." + DownloadHelp);
+
+        foreach (var file in package.Files)
+        {
+            if (file.Mode != "cache-delta")
+                continue;
+            string source = PathIn(cacheDirectory, file.CachePath);
+            if (!CachedBundleDelta.HasCompleteHeader(source))
+                throw new InvalidOperationException(
+                    "Setup could not verify the required Japanese game data. A bundle is missing or incomplete (" +
+                    file.Payload + ")." + DownloadHelp);
         }
     }
 

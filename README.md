@@ -15,9 +15,9 @@ The current playtest covers editable menus, missions, tutorials, character stori
 
 ## How the patcher works
 
-Install and update HoloMahjong through the official launcher. On a fresh install, start the Japanese client, let it finish downloading game data, then close it.
+Install and update HoloMahjong through the official launcher. **On a fresh install and after maintenance**, start the Japanese client, finish downloading game data, reach Home, then close it. Maintenance can change game data even when the version number stays the same.
 
-1. **Setup checks the game build.** It compares the installed files with the build supported by the patch. It also checks the Japanese game data it needs from the download cache.
+1. **Setup checks the game build.** It compares the installed files with the build supported by the patch. Setup and the English shortcut both check the downloaded Japanese catalog and required cache files. They can detect a data update once the Japanese client has downloaded it.
 2. **Setup builds the English files locally.** The ZIP contains binary patches for the game assets. Setup applies those patches to copies of the files you already have and puts the result in `Translation\English`. For the executable and most assets, it uses NTFS hard links, which let both launch paths share the same files on disk.
 3. **The English shortcut checks compatibility and launches the original `HoloMahjong.exe` from the linked folder.** The game loads the English assets from that folder. The regular shortcut continues to load the Japanese installation. Patch updates reuse the same English folder and shortcut.
 
@@ -39,4 +39,4 @@ If you represent the developer, publisher, or a rights holder and have a concern
 
 ## Feedback
 
-For a typo, awkward line, or layout issue, share the game and patch versions, the screen or story name, and a screenshot if possible. Please crop out account IDs and other personal information. [Open an issue](https://github.com/Karan-Vess/holomahjong-english/issues/new).
+If you find a bug, typo, awkward line, or layout issue, please include the game and patch versions, the screen or story name, and steps to reproduce it if possible. Please crop out account IDs and other personal information. [Open an issue](https://github.com/Karan-Vess/holomahjong-english/issues/new).
